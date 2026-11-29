@@ -1,0 +1,51 @@
+Thresholds none                         ERM (no abstain)                 Mis=    3.1  Abs=    0.0
+Thresholds none                         Disagreement                     Mis=    0.0  Abs=   13.6
+Thresholds none                         Goel Alg.1 (known mu)            Mis=    3.1  Abs=    0.1
+Thresholds none                         Weighted known-mu (beta=4)       Mis=    2.5  Abs=   52.9
+Thresholds none                         Weighted known-mu (beta=1000)    Mis=    5.3  Abs=    0.0
+Thresholds none                         Weighted history (beta=0.00562)  Mis=    0.0  Abs=   13.6
+Thresholds none                         Weighted history (beta=0.0316)   Mis=    0.7  Abs=   12.4
+Thresholds none                         Weighted history (beta=0.178)    Mis=    3.0  Abs=    6.5
+Thresholds none                         Goel Alg.2 VC1 (a=32)            Mis=    0.0  Abs=   13.6
+Thresholds boundary (p=0.5)             ERM (no abstain)                 Mis=    1.0  Abs=    0.0
+Thresholds boundary (p=0.5)             Disagreement                     Mis=    0.0  Abs=    2.1
+Thresholds boundary (p=0.5)             Goel Alg.1 (known mu)            Mis=    1.0  Abs=    0.0
+Thresholds boundary (p=0.5)             Weighted known-mu (beta=4)       Mis=    3.0  Abs=   33.9
+Thresholds boundary (p=0.5)             Weighted known-mu (beta=1000)    Mis=    8.3  Abs=    0.1
+Thresholds boundary (p=0.5)             Weighted history (beta=0.00562)  Mis=    0.0  Abs=    2.1
+Thresholds boundary (p=0.5)             Weighted history (beta=0.0316)   Mis=    0.0  Abs=    2.1
+Thresholds boundary (p=0.5)             Weighted history (beta=0.178)    Mis=    0.1  Abs=    2.1
+Thresholds boundary (p=0.5)             Goel Alg.2 VC1 (a=32)            Mis=    0.0  Abs=    2.1
+Thresholds bisection (p=0.5, adaptive)  ERM (no abstain)                 Mis=   26.2  Abs=    0.0
+Thresholds bisection (p=0.5, adaptive)  Disagreement                     Mis=    0.0  Abs=    1.5
+Thresholds bisection (p=0.5, adaptive)  Goel Alg.1 (known mu)            Mis=    5.3  Abs=    0.0
+Thresholds bisection (p=0.5, adaptive)  Weighted known-mu (beta=4)       Mis=    2.8  Abs=   23.1
+Thresholds bisection (p=0.5, adaptive)  Weighted known-mu (beta=1000)    Mis=    6.5  Abs=    0.1
+Thresholds bisection (p=0.5, adaptive)  Weighted history (beta=0.00562)  Mis=    0.0  Abs=    1.5
+Thresholds bisection (p=0.5, adaptive)  Weighted history (beta=0.0316)   Mis=    0.0  Abs=    1.5
+Thresholds bisection (p=0.5, adaptive)  Weighted history (beta=0.178)    Mis=    0.3  Abs=    1.5
+Thresholds bisection (p=0.5, adaptive)  Goel Alg.2 VC1 (a=32)            Mis=    0.0  Abs=    1.5
+Intervals  none                         ERM (no abstain)                 Mis=    4.0  Abs=    0.0
+Intervals  none                         Disagreement                     Mis=    0.0  Abs=  108.2
+Intervals  none                         Goel Alg.1 (known mu)            Mis=    3.1  Abs=    0.0
+Intervals  none                         Weighted known-mu (beta=4)       Mis=    4.3  Abs=   66.8
+Intervals  none                         Weighted known-mu (beta=1000)    Mis=    8.2  Abs=    0.0
+Intervals  none                         Weighted history (beta=0.00562)  Mis=    0.6  Abs=   57.8
+Intervals  none                         Weighted history (beta=0.0316)   Mis=    1.1  Abs=   21.9
+Intervals  none                         Weighted history (beta=0.178)    Mis=    4.5  Abs=    6.3
+Intervals  boundary (p=0.5)             ERM (no abstain)                 Mis=   80.1  Abs=    0.0
+Intervals  boundary (p=0.5)             Disagreement                     Mis=    0.0  Abs=    2.0
+Intervals  boundary (p=0.5)             Goel Alg.1 (known mu)            Mis=    4.2  Abs=    0.0
+Intervals  boundary (p=0.5)             Weighted known-mu (beta=4)       Mis=    3.4  Abs=   10.8
+Intervals  boundary (p=0.5)             Weighted known-mu (beta=1000)    Mis=    4.5  Abs=    0.0
+Intervals  boundary (p=0.5)             Weighted history (beta=0.00562)  Mis=    0.0  Abs=    2.0
+Intervals  boundary (p=0.5)             Weighted history (beta=0.0316)   Mis=    0.0  Abs=    2.0
+Intervals  boundary (p=0.5)             Weighted history (beta=0.178)    Mis=    0.0  Abs=    2.0
+Intervals  flood (p=0.5)                ERM (no abstain)                 Mis=    3.5  Abs=    0.0
+Intervals  flood (p=0.5)                Disagreement                     Mis=    0.0  Abs=   78.2
+Intervals  flood (p=0.5)                Goel Alg.1 (known mu)            Mis=    3.5  Abs=    0.0
+Intervals  flood (p=0.5)                Weighted known-mu (beta=4)       Mis=    4.5  Abs=   28.6
+Intervals  flood (p=0.5)                Weighted known-mu (beta=1000)    Mis=    7.5  Abs=    0.0
+Intervals  flood (p=0.5)                Weighted history (beta=0.00562)  Mis=    0.3  Abs=   43.4
+Intervals  flood (p=0.5)                Weighted history (beta=0.0316)   Mis=    0.8  Abs=   18.9
+Intervals  flood (p=0.5)                Weighted history (beta=0.178)    Mis=    4.7  Abs=    5.5
