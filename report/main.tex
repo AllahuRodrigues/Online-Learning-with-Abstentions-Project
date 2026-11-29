@@ -1,0 +1,308 @@
+\documentclass[11pt]{article}
+\usepackage[margin=1in]{geometry}
+\usepackage{amsmath,amssymb,amsthm}
+\usepackage{booktabs}
+\usepackage{graphicx}
+\usepackage[hidelinks]{hyperref}
+
+\newtheorem{theorem}{Theorem}
+\newtheorem{lemma}[theorem]{Lemma}
+\newtheorem{proposition}[theorem]{Proposition}
+\newtheorem{corollary}[theorem]{Corollary}
+\theoremstyle{remark}
+\newtheorem*{remark}{Remark}
+
+\newcommand{\abst}{\perp}
+\newcommand{\Dis}{\mathrm{DIS}}
+\newcommand{\Sh}{\mathrm{Sh}}
+
+\title{Online Learning with Abstentions:\\ Replay Attacks and a Fix\\[4pt]
+\large S\&DS 6690 Final Report (draft)}
+\author{Alláh-u-Abhá Rodrigues \and Dasha Dziadzinets \and Joselyn Galicia}
+\date{December 2026}
+
+\begin{document}
+\maketitle
+
+\section{Introduction}
+
+A classifier in deployment mostly sees data like its training data. Sometimes it gets inputs that are unusual or planted on purpose. In settings like medical diagnosis, saying ``I don't know'' is better than a confident wrong answer.
+
+Goel, Hanneke, Moran and Shetty~\cite{goel2023} turned this into a clean model. Each round, an adversary either lets a fresh point arrive from a distribution $\mu$ or injects any point it wants. The learner can't tell which happened. It predicts $0$, predicts $1$, or abstains, and then sees the true label. It pays for wrong predictions, and for abstaining on clean points. Abstaining on an injected point is free.
+
+This model sits between two settings from class. If every point is i.i.d., the VC dimension $d$ controls learning. If every point is adversarial, the Littlestone dimension does, and it is infinite even for thresholds on $[0,1]$. Abstention lets the learner keep VC-type rates while the adversary injects as much as it wants.
+
+Four papers now study this model:
+\begin{itemize}
+\item Goel et al.~\cite{goel2023} solve it when $\mu$ is known.
+\item Yu and Blanchard~\cite{yu2026} give the first algorithm for every VC class when $\mu$ is unknown.
+\item Edelman and Goel~\cite{edelman2026} prove that not knowing $\mu$ costs at least $\sqrt T$.
+\item Blanchard, Edelman, Goel, Narayanan and Yu~\cite{begny2026} (posted November 21, 2026) close the gap for adversaries that plan in advance.
+\end{itemize}
+
+\paragraph{What this report adds.} The newest algorithm, Algorithm~2 of~\cite{begny2026}, is only proved to work against \emph{oblivious} adversaries, which fix their plan before the game starts. We make three contributions.
+\begin{itemize}
+\item An adaptive adversary that copies each clean point right after it arrives. Against it, Algorithm~2 abstains on every clean point of a simple interval problem (Theorem~\ref{thm:attack}).
+\item ReplaySafe, a two-line change. We prove it keeps every guarantee of Algorithm~2 and also beats any adversary that only replays old points (Section~\ref{sec:fix}).
+\item Experiments with all the algorithms, including the first implementation we know of for AbstainBoost~\cite{yu2026}. It is very far from practical.
+\end{itemize}
+
+We also fix a few small slips in the proof of the main theorem of~\cite{goel2023} (Section~\ref{sec:known}).
+
+\section{Setup}\label{sec:setup}
+
+Let $F \subseteq \{0,1\}^X$ have VC dimension $d$. The adversary fixes $\mu$ and a target $f^\star \in F$. Then, for $t = 1, \dots, T$:
+\begin{enumerate}
+\item The adversary picks $c_t \in \{0,1\}$. If $c_t = 0$ the point $x_t$ is drawn from $\mu$; if $c_t = 1$ the adversary picks $x_t$.
+\item The learner sees $x_t$ and outputs $\hat y_t \in \{0, 1, \abst\}$.
+\item The learner sees $y_t = f^\star(x_t)$.
+\end{enumerate}
+The learner never sees $c_t$. The two errors are
+\[
+\mathrm{Mis} = \#\{t : \hat y_t \notin \{y_t, \abst\}\}, \qquad
+\mathrm{Abs} = \#\{t : c_t = 0,\ \hat y_t = \abst\}.
+\]
+An \emph{oblivious} adversary fixes all $c_t$ and injected points in advance. An \emph{adaptive} one may react to everything it has seen, including past clean draws.
+
+For a set of classifiers $V$, the \emph{disagreement region} $\Dis(V)$ is the set of points where two classifiers in $V$ disagree. The \emph{$k$-shattering probability} $\rho_k(V)$ is the probability that $k$ fresh draws from $\mu$ are shattered by $V$. It is a probabilistic version of shattering from Lectures 2 and 3. Note that $\rho_1(V) = \mu(\Dis(V))$, and $\rho_{d+1} = 0$.
+
+\section{Known $\mu$: Goel et al.}\label{sec:known}
+
+The algorithm of~\cite{goel2023} uses the same idea as Halving and SOA from Lecture 9: predict the label that keeps a measure of uncertainty large, so every mistake shrinks it. Halving uses $|V|$. SOA uses the Littlestone dimension. Here the measure is $\rho_k$, and the learner gets a third option. When \emph{both} labels keep $\rho_k$ large, it abstains.
+
+The algorithm works level by level, from $k = d$ down to $1$. At level $k$, with version space $V$:
+\begin{itemize}
+\item It abstains if $\min_b \rho_k(V^{x \to b}) \ge 0.6\,\rho_k(V)$.
+\item Otherwise it predicts the label with the larger $\rho_k$.
+\item It moves down a level once $\rho_k(V) \le T^{-k}$.
+\end{itemize}
+After level 1 it only abstains on $\Dis(V)$.
+
+The whole analysis rests on one short lemma.
+
+\begin{lemma}[\cite{goel2023}, Lemma 5.2]\label{lem:key}
+For any $V$, $k \ge 1$ and $\eta > 1/2$,
+\[
+\Pr_{x \sim \mu}\big[\rho_k(V^{x\to0}) + \rho_k(V^{x\to1}) \ge 2\eta\,\rho_k(V)\big] \le \frac{1}{2\eta - 1}\cdot\frac{\rho_{k+1}(V)}{\rho_k(V)}.
+\]
+\end{lemma}
+
+\begin{proof}
+Fix $x$ and $k$ points $x_1, \dots, x_k$. Consider four events:
+\begin{itemize}
+\item $A_0$: they are shattered by $V^{x\to0}$;
+\item $A_1$: they are shattered by $V^{x\to1}$;
+\item $A_2$: they are shattered by both;
+\item $A_3$: they are shattered by $V$.
+\end{itemize}
+Each $V^{x\to b}$ is a subset of $V$, so $1_{A_0} + 1_{A_1} \le 1_{A_3} + 1_{A_2}$. Taking expectations gives
+\[
+\rho_k(V^{x\to0}) + \rho_k(V^{x\to1}) \le \rho_k(V) + q(x),
+\]
+where $q(x)$ is the probability that both restrictions shatter the $k$ points. So the event in the lemma implies $q(x) \ge (2\eta - 1)\rho_k(V)$.
+
+Now average $q(x)$ over $x \sim \mu$. If both $V^{x\to0}$ and $V^{x\to1}$ shatter $x_1, \dots, x_k$, then $V$ shatters $\{x, x_1, \dots, x_k\}$. So $\mathbb E_x\, q(x) \le \rho_{k+1}(V)$. Markov's inequality finishes the proof.
+\end{proof}
+
+With $\eta = 0.6$, a clean point causes an abstention at level $k$ with probability at most $5\rho_{k+1}/\rho_k$. That ratio is at most $T^{-(k+1)}/T^{-k} = 1/T$ while the learner sits at level $k$. A mistake sends $V$ to the branch with $\rho_k \le 0.6\,\rho_k(V)$. Adding up over the levels gives the theorem.
+
+\begin{theorem}[\cite{goel2023}, Theorem 5.1]
+$\mathbb E[\mathrm{Mis}] = O(d^2 \log T)$ and $\mathbb E[\mathrm{Abs}] \le 6d$.
+\end{theorem}
+
+\paragraph{Small fixes we needed.} Writing the proof out in full, we found four slips. None of them changes the order of the bound.
+\begin{enumerate}
+\item \emph{The sum.} The proof sums $2k \log T$ over levels $k = 2, \dots, d$ and gets $d^2 \log T$. But $\sum_{k=2}^d 2k = d^2 + d - 2$, which is more than $d^2$ once $d \ge 3$.
+\item \emph{An off-by-one.} The pseudocode ends with a disagreement phase. The proof treats level 1 as that phase, so it skips the mistakes made while driving $\rho_1$ below $T^{-1}$. Counting levels $1, \dots, d$, a mistake at level $k$ shrinks $\rho_k$ by $0.6$, so there are at most $1 + k\ln T/\ln(5/3)$ of them. That gives $\mathrm{Mis} \le d + \tfrac{d(d+1)}{2}\cdot\tfrac{\ln T}{\ln(5/3)}$.
+\item \emph{An index typo.} The step bounding the abstention probability uses ``$\rho_{k+1} \le \alpha_k$ and $\rho_k \ge \alpha_{k+1}$''. It should be $\rho_{k+1} \le \alpha_{k+1}$ and $\rho_k > \alpha_k$. Those give the ratio $\alpha_{k+1}/\alpha_k = 1/T$.
+\item \emph{One level per round.} The algorithm checks ``if $\rho_k \le \alpha_k$, drop a level'' once per round. If the next level is already below its own threshold, the bound above fails for that round. Checking in a loop fixes this. Our code does.
+\end{enumerate}
+
+\cite{begny2026} later removed the extra factor of $d$. They add all levels into one potential, $\Theta_\beta(V) = \sum_{k=0}^d \beta^k \rho_k(V)$, and get $O(d \log T)$ mistakes.
+
+\section{Unknown $\mu$: what was known}\label{sec:unknown}
+
+Without $\mu$, the learner has to estimate uncertainty from its own history, which may be full of injected points.
+
+\begin{itemize}
+\item \textbf{Goel et al.~\cite{goel2023}} handle VC dimension 1 and axis-aligned rectangles, using the tree structure of VC-1 classes.
+
+\item \textbf{Yu and Blanchard~\cite{yu2026}} handle every VC class against oblivious adversaries. AbstainBoost runs one weak learner for every possible guess of which past rounds were clean. Each weak learner treats its guessed rounds as an i.i.d.\ sample and estimates $\rho_k$ with a median of U-statistics. A boosting step built on weighted majority (Lectures 6, 7 and 10) combines them, so the result is almost as good as the best weak learner on both errors.
+
+  This has the same shape as the agnostic Littlestone construction from Lecture 10: enumerate every guess, then pay only $\log(\#\text{guesses})$. Their lower bound uses a tree class with $d = 1$. It shows that any learner with $\mathbb E[\mathrm{Abs}] \le A$ must have $\mathbb E[\mathrm{Mis}] \ge T/(32A)$.
+
+\item \textbf{Edelman and Goel~\cite{edelman2026}} prove an $\Omega(\sqrt T)$ lower bound for $d = 1$. So knowing $\mu$ really does help: $\log T$ versus $\sqrt T$.
+
+\item \textbf{Blanchard et al.~\cite{begny2026}} replace the weak learners with one deterministic count over the history. A set $U$ of past positions is \emph{shattered in $S$} if it stays free to take any labels while every other observed label is enforced. Their Algorithm~2 uses the potential
+  \[
+  \widehat\Theta(S) = \sum_{U \in \Sh(S)} \prod_{u \in U} \lambda_u, \qquad \lambda_u = \beta\big(1 + (t-u)\beta/d\big).
+  \]
+  It abstains when both labels of the new point keep $\widehat\Theta$ above $\tfrac34\widehat\Theta(S)$, and otherwise predicts the larger branch. Against oblivious adversaries this is tight up to constants (Table~\ref{tab:lit}).
+\end{itemize}
+
+\begin{table}[t]
+\centering\small
+\begin{tabular}{@{}llll@{}}
+\toprule
+Paper & Setting & Mistakes & Clean abstentions \\
+\midrule
+\cite{goel2023} & known $\mu$, adaptive & $O(d^2\log T)$ & $\le 6d$ \\
+\cite{goel2023} & unknown $\mu$, $d=1$ & $2T^\alpha$ & $T^{1-\alpha}\log T$ \\
+\cite{yu2026}\footnotemark & unknown $\mu$, oblivious & $\lesssim T^{3\alpha}$ & $\lesssim d^2\log^{5/3}T \cdot T^{1-\alpha}$ \\
+\cite{edelman2026} & lower bound, $d=1$ & \multicolumn{2}{l}{$\mathrm{Mis} + \mathrm{Abs} = \Omega(\sqrt T)$} \\
+\cite{begny2026} & known $\mu$, adaptive & $O(d\log T)$ & $\le 2$ \\
+\cite{begny2026} & unknown $\mu$, oblivious & $O(T^\alpha)$ & $O(dT^{1-\alpha})$, tight \\
+\bottomrule
+\end{tabular}
+\caption{The main bounds, for a tradeoff parameter $\alpha$.}\label{tab:lit}
+\end{table}
+\footnotetext{arXiv v2. The COLT proceedings version states $T^{4\alpha}$ and $d^2\log^{7/4}T \cdot T^{1-\alpha}$ for $\alpha \le 1/4$.}
+
+\section{Our results}\label{sec:ours}
+
+Full proofs with every step are in \texttt{docs/results.md} in our repository. Here are the main arguments.
+
+\paragraph{Why repeats matter.} Say a point appears twice in the history. Its label is then pinned: relabeling one copy alone would ask one function to give the same input two labels. So no shattered set contains a repeated point.
+
+\begin{lemma}\label{lem:dup}
+If every point of $S_{t-1}$ appears at least twice, Algorithm~2 abstains on $x_t$ if and only if $x_t \in \Dis(V)$, where $V$ is the version space of $S_{t-1}$. Otherwise it predicts the forced label.
+\end{lemma}
+
+\begin{proof}
+No position can be shattered, so $\Sh(S_{t-1}) = \{\emptyset\}$ and $\widehat\Theta(S_{t-1}) = 1$.
+
+If $x_t \in \Dis(V)$, both extended histories are realizable. Each potential is then at least $1$, because the empty set contributes $1$. So $\min(P_0, P_1) \ge 1 > \tfrac34$, and the algorithm abstains.
+
+If $x_t \notin \Dis(V)$, one branch is not realizable, so its potential is $0$, and the algorithm predicts the other label.
+\end{proof}
+
+\begin{theorem}[a replay attack]\label{thm:attack}
+Let $\mu$ have no atoms. Consider the adaptive adversary that, right after every clean round, injects an exact copy of that round's point. Against it, Algorithm~2 abstains on a clean point exactly when the point is in the disagreement region. In particular, take intervals on $[0,1]$ including the empty one, $f^\star = \emptyset$, and continuous $\mu$. Then for every $\beta > 0$, Algorithm~2 abstains on all $\lceil T/2 \rceil$ clean rounds, almost surely.
+\end{theorem}
+
+\begin{proof}
+Clean rounds alternate with their copies. So before every clean round, each earlier point appears exactly twice, and Lemma~\ref{lem:dup} applies.
+
+With $f^\star = \emptyset$ every label is $0$. The disagreement region is then $[0,1]$ minus the points already seen, so a fresh point lands in it with probability $1$.
+\end{proof}
+
+With no injections, Theorem~4.1 of~\cite{begny2026} gives about $(d/\beta)\log(1+\beta T/d)$ clean abstentions. So the oblivious condition there cannot be dropped for Algorithm~2.
+
+This does not contradict~\cite{begny2026}. They handle adaptive adversaries with a different algorithm. They also already point out that repeats break \emph{normalized} leave-out counts. Our point is that repeats break their \emph{unnormalized} potential too, for a different reason.
+
+\subsection{The fix}\label{sec:fix}
+
+\textbf{ReplaySafe} keeps a table of every input it has seen, with its label.
+\begin{itemize}
+\item On a repeat, it answers from the table. That is always right, because labels are clean.
+\item On a new input, it asks Algorithm~2. Algorithm~2 runs only on first occurrences, and counts ages along that subsequence.
+\end{itemize}
+Write $N_T \le T$ for the number of distinct inputs.
+
+\begin{proposition}[mistakes]\label{prop:mis}
+Against every adversary, and on every run, for $\beta \in (0, 1/4]$:
+\[
+\mathrm{Mis} \le \frac{2\beta}{\log(4/3) + 2\beta}\, N_T.
+\]
+\end{proposition}
+
+\begin{proof}
+Repeats cause no mistakes. The first occurrences form a realizable sequence of length $N_T$. The mistake bound of Theorem~4.1 in~\cite{begny2026} holds ``on every realizable labeled interaction'', and Algorithm~2 never uses $T$.
+\end{proof}
+
+\begin{theorem}[replay adversaries]\label{thm:replay}
+Let $\mu$ have no atoms. Call an adversary a \emph{replay} adversary if it is adaptive but only ever injects copies of points already seen. Against any replay adversary, ReplaySafe's expected clean abstentions are at most those of Algorithm~2 on $T$ clean draws with no injections. That is $O\big((d/\beta)\log(1+\beta T/d)\big)$ by~\cite{begny2026}.
+\end{theorem}
+
+\begin{proof}
+A clean draw is independent of the finite history, so almost surely it is new. Every injection is a repeat, so Algorithm~2 sees exactly the clean draws $Z_1, \dots, Z_N$, in order, with $N \le T$.
+
+Keep drawing fresh points after the game to extend this to an infinite sequence $Z_1, Z_2, \dots$. That sequence is i.i.d.\ from $\mu$: the $k$-th clean draw is independent of everything before it, including the adversary's choice to let it through.
+
+Algorithm~2 is deterministic, and its decision at step $k$ depends only on $Z_1, \dots, Z_k$. So ReplaySafe's clean abstentions equal Algorithm~2's abstentions in the first $N$ steps on $Z$. Those are at most its abstentions in the first $T$ steps, which is the no-injection case.
+\end{proof}
+
+\begin{theorem}[nothing lost]\label{thm:obl}
+Let $\mu$ have no atoms. Against any oblivious adversary, ReplaySafe satisfies the bounds of Theorem~4.1 in~\cite{begny2026}, with $N_T \le T$ in place of $T$.
+\end{theorem}
+
+\begin{proof}
+Almost surely every clean round is a new point, so it reaches Algorithm~2. An injected point is dropped only if it copies an earlier \emph{injected} point, which depends only on the adversary's fixed plan.
+
+Dropping those rounds leaves another oblivious instance, with $N_T$ rounds and the same clean rounds. The bound grows with the horizon, so $N_T \le T$ only helps.
+\end{proof}
+
+\begin{remark}
+If $\mu$ has atoms, clean draws can repeat and Theorems~\ref{thm:replay} and~\ref{thm:obl} don't apply as written. Running Algorithm~2 and ReplaySafe side by side, and predicting when either one predicts, gives $\mathrm{Mis} \le M_1 + M_2$ and $\mathrm{Abs} \le \min(A_1, A_2)$ for any $\mu$.
+\end{remark}
+
+\section{Experiments}\label{sec:exp}
+
+\paragraph{Setup.} We use thresholds and intervals on $[0,1]$, with $\mu$ uniform. For every rule we compute exactly which subsets of the history are shattered, and we check those formulas against brute force. All 32 tests pass. Each number is a mean over 30 seeds; Monte Carlo standard errors are in \texttt{results/findings/findings.csv}.
+
+\paragraph{The attack.} Figure~\ref{fig:attack} shows the theorem in action. With $\beta = 0.1$ and $f^\star = \emptyset$, Algorithm~2 abstains on every clean point under the replay adversary: $125, 250, 500, 1000$ for $T = 250, \dots, 2000$, with no variance. ReplaySafe stays at $6.83$, exactly its no-attack number. Near-copies (off by $10^{-9}$) don't hurt either algorithm, because distinct points stay free.
+
+Table~\ref{tab:attack} uses a narrow interval, $[0.5, 0.505]$, so that both errors show up. The replay attack takes Algorithm~2 from $6.1$ to $142.7$ clean abstentions, the same as the naive disagreement learner. ReplaySafe stays at $6.1$. Our adaptive \emph{Uncertain} adversary injects fresh points the learner can't label yet. It breaks neither algorithm, but it does raise mistakes from $4.1$ to $7.5$ at $\beta = 0.18$. Theorem~\ref{thm:replay} does not cover this adversary.
+
+\begin{figure}[t]
+\centering
+\includegraphics[width=\linewidth]{../results/findings/attack.png}
+\caption{Clean abstentions vs.\ $T$ (log scale), intervals with $f^\star = \emptyset$, $\beta = 0.1$, 30 seeds. Left: no injections. Middle: the replay adversary. Right: near-copies.}\label{fig:attack}
+\end{figure}
+
+\begin{table}[t]
+\centering\small
+\begin{tabular}{@{}lcccccc@{}}
+\toprule
+ & \multicolumn{2}{c}{No injections} & \multicolumn{2}{c}{Replay attack} & \multicolumn{2}{c}{Uncertain (adaptive)} \\
+Learner & Mis & Abs & Mis & Abs & Mis & Abs \\
+\midrule
+ERM (never abstains) & 3.4 & 0 & 2.3 & 0 & 10.2 & 0 \\
+Disagreement & 0 & 145.1 & 0 & 142.7 & 0 & 94.7 \\
+Algorithm 2, $\beta = 0.18$ & 4.1 & 6.1 & 0 & \textbf{142.7} & 7.5 & 2.9 \\
+ReplaySafe, $\beta = 0.18$ & 4.1 & 6.1 & 3.1 & \textbf{6.1} & 7.5 & 2.9 \\
+Algorithm 2, $\beta = 0.03$ & 1.0 & 20.5 & 0 & \textbf{142.7} & 1.0 & 7.4 \\
+ReplaySafe, $\beta = 0.03$ & 1.0 & 20.5 & 1.0 & \textbf{18.2} & 1.0 & 7.4 \\
+\bottomrule
+\end{tabular}
+\caption{Intervals with $f^\star = [0.5, 0.505]$, $T = 1000$, 30 seeds.}\label{tab:attack}
+\end{table}
+
+\paragraph{AbstainBoost.} With the constants in~\cite{yu2026}, the guarantee says nothing below about $T = 10^{10}$. Past that, the number of weak learners is around $10^{\text{millions}}$. So we ran it with small families of weak learners and our own constants, under a boundary-seeking oblivious adversary at $T = 1000$. Mean clean abstentions:
+\begin{itemize}
+\item Algorithm~2: $1.9$;
+\item AbstainBoost with 25 windows of rounds: $42.9$;
+\item AbstainBoost told the true clean rounds, plus 10 decoys: $51.1$;
+\item AbstainBoost with 25 random subsets: $246.7$.
+\end{itemize}
+Random subsets fail for a simple reason. When half the rounds are corrupted, a random 40-round subset is fully clean with probability about $2^{-40}$. More generally, any family of $n$-subsets with fewer than $2^n$ members can be made all-dirty by a fixed corruption pattern. Shrinking the family can't fix that. AbstainBoost was also about 16 times slower: $9.1$ seconds per run at $T = 2000$, against $0.57$ for Algorithm~2.
+
+\paragraph{Rates.} On the narrow interval with no injections, we set $\beta = T^{\alpha - 1}$ and fit log-log slopes over $T \in \{250, 500, 1000, 2000\}$. For $\alpha = 0.25, 0.5, 0.75$, clean abstentions grow like $T^{0.60}$, $T^{0.43}$ and $T^{0.11}$, under the bounds $T^{0.75}$, $T^{0.5}$ and $T^{0.25}$. For $\alpha = 0.75$, mistakes grow like $T^{0.44}$, under $T^{0.75}$. At these sizes all measured rates sit below the theory.
+
+\section{Discussion}
+
+The new algorithm of~\cite{begny2026} is close to optimal in the setting it was built for. Once the adversary can watch the stream, a very simple trick (repeating points) turns it into the naive disagreement learner. Remembering what you've already seen fixes that trick without giving anything up.
+
+\paragraph{Limits.}
+\begin{itemize}
+\item Our fix only covers adversaries that replay old points.
+\item The \emph{Uncertain} adversary shows ReplaySafe is not a general answer to adaptive adversaries, and we prove nothing there.
+\item The experiments only use one-dimensional classes, a uniform $\mu$, and $T \le 2000$.
+\end{itemize}
+
+\paragraph{Open questions.} These are also listed in~\cite{begny2026}.
+\begin{itemize}
+\item Can every VC class be learned against adaptive adversaries?
+\item Is there an efficient algorithm? Computing $\widehat\Theta$ can take time exponential in $d$.
+\item Does the analysis still work if the clean points are only exchangeable?
+\end{itemize}
+A natural next step for us is to test the adaptive algorithm in Section~6 of~\cite{begny2026} against the same replay adversary.
+
+\begin{thebibliography}{9}
+\bibitem{goel2023} S.~Goel, S.~Hanneke, S.~Moran, A.~Shetty. Adversarial resilience in sequential prediction via abstention. \emph{NeurIPS}, 2023. arXiv:2306.13119.
+\bibitem{yu2026} J.~Yu, M.~Blanchard. Distribution-free sequential prediction with abstentions. \emph{COLT}, PMLR 336:6976--7011, 2026. arXiv:2602.17918.
+\bibitem{edelman2026} E.~Edelman, S.~Goel. Reliable abstention under adversarial injections: tight lower bounds and new upper bounds. arXiv:2602.20111, 2026.
+\bibitem{begny2026} M.~Blanchard, E.~Edelman, S.~Goel, S.~Narayanan, J.~Yu. Tight mistake--abstention tradeoffs for sequential prediction under adversarial injections. arXiv:2611.28579, 2026.
+\end{thebibliography}
+
+\end{document}
