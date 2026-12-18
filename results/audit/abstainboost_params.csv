@@ -1,0 +1,37 @@
+d,alpha,T,eps,m,N,log10_L,note
+1,0.25,1e4,4.047,,,,vacuous (eps>=1)
+1,0.25,1e6,2.515,,,,vacuous (eps>=1)
+1,0.25,1e8,1.285,,,,vacuous (eps>=1)
+1,0.25,1e9,0.8792,167,2275,1.58e+06,18*eps*T >= T: abstention bound vacuous
+1,0.25,1e10,0.5893,189,3394,3.16e+06,18*eps*T >= T: abstention bound vacuous
+1,0.25,1e11,0.3885,211,5149,6.19e+06,18*eps*T >= T: abstention bound vacuous
+1,0.25,1e12,0.2525,233,7920,1.19e+07,18*eps*T >= T: abstention bound vacuous
+1,0.25,1e14,0.1033,277,19370,4.3e+07,18*eps*T >= T: abstention bound vacuous
+1,0.25,1e16,0.0408,321,49031,1.5e+08,non-vacuous abstention
+1,0.333,1e4,1.878,,,,vacuous (eps>=1)
+1,0.333,1e6,0.7954,113,2515,3.45e+05,18*eps*T >= T: abstention bound vacuous; MisErr <~ T^{3a} = T: vacuous
+1,0.333,1e8,0.2768,158,7226,3.05e+06,18*eps*T >= T: abstention bound vacuous; MisErr <~ T^{3a} = T: vacuous
+1,0.333,1e9,0.1563,181,12792,7.8e+06,18*eps*T >= T: abstention bound vacuous; MisErr <~ T^{3a} = T: vacuous
+1,0.333,1e10,0.0865,204,23121,1.92e+07,18*eps*T >= T: abstention bound vacuous; MisErr <~ T^{3a} = T: vacuous
+1,0.333,1e11,0.0471,228,42497,4.6e+07,non-vacuous abstention; MisErr <~ T^{3a} = T: vacuous
+1,0.333,1e12,0.0253,251,79196,1.08e+08,non-vacuous abstention; MisErr <~ T^{3a} = T: vacuous
+1,0.333,1e14,0.007,298,284309,1.21e+09,non-vacuous abstention; MisErr <~ T^{3a} = T: vacuous
+1,0.333,1e16,0.0019,345,1056341,5.94e+09,non-vacuous abstention; MisErr <~ T^{3a} = T: vacuous
+2,0.25,1e4,16.188,,,,vacuous (eps>=1)
+2,0.25,1e6,10.062,,,,vacuous (eps>=1)
+2,0.25,1e8,5.139,,,,vacuous (eps>=1)
+2,0.25,1e9,3.517,,,,vacuous (eps>=1)
+2,0.25,1e10,2.357,,,,vacuous (eps>=1)
+2,0.25,1e11,1.554,,,,vacuous (eps>=1)
+2,0.25,1e12,1.01,,,,vacuous (eps>=1)
+2,0.25,1e14,0.413,271,19370,4.21e+07,18*eps*T >= T: abstention bound vacuous
+2,0.25,1e16,0.1632,315,49031,1.47e+08,18*eps*T >= T: abstention bound vacuous
+2,0.333,1e4,7.514,,,,vacuous (eps>=1)
+2,0.333,1e6,3.182,,,,vacuous (eps>=1)
+2,0.333,1e8,1.107,,,,vacuous (eps>=1)
+2,0.333,1e9,0.6254,176,12792,7.62e+06,18*eps*T >= T: abstention bound vacuous; MisErr <~ T^{3a} = T: vacuous
+2,0.333,1e10,0.346,199,23121,1.87e+07,18*eps*T >= T: abstention bound vacuous; MisErr <~ T^{3a} = T: vacuous
+2,0.333,1e11,0.1883,222,42497,4.49e+07,18*eps*T >= T: abstention bound vacuous; MisErr <~ T^{3a} = T: vacuous
+2,0.333,1e12,0.101,245,79196,1.06e+08,18*eps*T >= T: abstention bound vacuous; MisErr <~ T^{3a} = T: vacuous
+2,0.333,1e14,0.0281,292,284309,1.19e+09,non-vacuous abstention; MisErr <~ T^{3a} = T: vacuous
+2,0.333,1e16,0.0076,340,1056341,5.85e+09,non-vacuous abstention; MisErr <~ T^{3a} = T: vacuous
