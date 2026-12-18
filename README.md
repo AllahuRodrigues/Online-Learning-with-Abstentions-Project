@@ -41,7 +41,8 @@ Full statements and proofs are in [docs/results.md](docs/results.md). Dasha is c
 
 ```bash
 pip install -r requirements.txt
-python -m pytest -q                     # 32 tests
+python -m pytest -q                     # 79 tests (32 + 47 in tests/audit)
+python scripts/clean_rates.py           # clean-abstention rates for the report's Table 2
 python experiments.py --T 1000 --runs 20
 python findings.py --runs 30            # about 12 minutes
 ```
@@ -57,6 +58,8 @@ Results go to `results/` and `results/findings/`.
 | `abstention/abstainboost.py` | AbstainBoost: weak learners plus the multi-layer boosting step |
 | `abstention/adversaries.py` | Six adversaries, including Shadow (the attack) and Uncertain |
 | `tests/` | Fast formulas against brute force, and every bound the papers say holds on every run |
+| `tests/audit/` | Exact finite-domain checks of the report's lemmas and counterexamples, and the assumption-violation runs |
+| `scripts/clean_rates.py` | Per-run clean-abstention rates reported in the final report |
 
 ## Things we changed on purpose
 

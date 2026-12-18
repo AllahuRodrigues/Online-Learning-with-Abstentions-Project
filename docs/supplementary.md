@@ -9,14 +9,14 @@ This is material cut from the six-page report so the main text could stay short.
   - ReplaySafe makes 6.83 (0.07) clean abstentions at T = 2000 with or without the attack. That's a rate of 0.34% → 0.68%, because the attack halves the number of clean rounds.
   - Near-copies (offset 10⁻⁹) give 3.33 (0.09).
   - Plot: `results/findings/attack.png`.
-- **Delayed and partial copies** (f\* = ∅, β = 0.1, T = 300, 10 runs). These numbers came from the team's audit scripts (`audit/tests/test_C_replay_attack_and_fix.py`), which sit outside this repository.
+- **Delayed and partial copies** (f\* = ∅, β = 0.1, T = 300, 10 runs). Produced by `tests/audit/test_C_replay_attack_and_fix.py`, which writes `results/audit/replay_variants.csv`.
   - A copy made D rounds late: D = 1 or 5 gives abstention on 100% of clean rounds; D = 25 gives 22%.
   - Copying each clean point with probability q: q = 0.75, 0.5 and 0.25 give 8.3%, 5.0% and 3.2%.
 - **β = 0.03, narrow interval [0.5, 0.505], T = 1000.**
   - With no injections: 20.47 (0.49) clean abstentions, a rate of 2.05%.
   - Under Shadow: Algorithm 2 makes 142.73 (28.55%) and ReplaySafe 18.17 (0.51), or 3.63%.
 - **ERM (never abstains)** makes 3.37 (0.16), 2.33 (0.16) and 10.23 (0.47) mistakes with no injections, under Shadow and under Uncertain.
-- **Rate definition.** Under Uncertain the number of clean rounds varies by run. The report averages Abs/n_clean per run: 11.54% for Disagreement, while the ratio of means would be 10.66%.
+- **Rate definition.** `python scripts/clean_rates.py` reproduces every rate in Table 2 and above (`results/clean_rates.csv`). Under Uncertain the number of clean rounds varies by run. The report averages Abs/n_clean per run: 11.54% for Disagreement, while the ratio of means would be 10.66%.
 
 ## AbstainBoost
 
@@ -39,7 +39,7 @@ This is material cut from the six-page report so the main text could stay short.
 
 The disagreement learner matching Algorithm 2 means this adversary is easy. Runtime at T = 2000: 9.1 s per run against 0.57 s for Algorithm 2.
 
-**Exact minimum families** (integer programming), the smallest family of n-subsets that always keeps an all-clean member when ⌈t₀/2⌉ rounds are corrupted:
+**Exact minimum families** (integer programming, `tests/audit/test_D_abstainboost_counting.py`), the smallest family of n-subsets that always keeps an all-clean member when ⌈t₀/2⌉ rounds are corrupted:
 
 | (t₀, n) | Minimum family | 2ⁿ |
 |---|---|---|
